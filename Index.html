@@ -1,1 +1,145 @@
 
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MARKET WATCH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#e5edf7;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;margin:8px 0}
+.sub{color:#91a2b9;font-size:13px}
+.card{background:#1b293c;border:1px solid #304158;border-radius:14px;padding:17px;margin-top:16px}
+.price{font-size:30px;font-weight:bold;margin:12px 0}
+.green{color:#35d49a}.red{color:#ff7373}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:#26364b;border-radius:9px;padding:10px;font-size:13px}
+.metric b{display:block;font-size:17px;margin-top:6px}
+input,button{padding:13px;border-radius:9px;border:0;font-size:15px}
+input{width:100%;background:#26364b;color:white;margin:8px 0}
+button{background:#3985ed;color:white;font-weight:bold;width:100%;margin-top:8px}
+.small{font-size:12px;color:#91a2b9}
+.alert{padding:11px;border-bottom:1px solid #34445a;font-size:13px}
+#status{color:#91a2b9;font-size:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>MARKET WATCH</h1>
+  <div class="sub">NASDAQ 100 · SPACEX</div>
+ </div>
+ <div>📊 LIVE</div>
+</header>
+
+<div class="card">
+ <b>POŁĄCZENIE API</b>
+ <input id="token" type="password" placeholder="Wpisz READ_TOKEN">
+ <button onclick="saveToken()">ZAPISZ I POŁĄCZ</button>
+ <div id="status">Oczekiwanie na połączenie</div>
+</div>
+
+<div class="card">
+ <h2>NASDAQ 100</h2>
+ <div class="price" id="ndx-price">---</div>
+ <div class="grid">
+  <div class="metric">EMA 20<b id="ndx-e20">---</b></div>
+  <div class="metric">EMA 50<b id="ndx-e50">---</b></div>
+  <div class="metric">EMA 200<b id="ndx-e200">---</b></div>
+  <div class="metric">RSI 14<b id="ndx-rsi">---</b></div>
+ </div>
+ <p>Trend: <b id="ndx-trend">---</b></p>
+</div>
+
+<div class="card">
+ <h2>SPACEX</h2>
+ <div class="price" id="spcx-price">---</div>
+ <div class="grid">
+  <div class="metric">EMA 20<b id="spcx-e20">---</b></div>
+  <div class="metric">EMA 50<b id="spcx-e50">---</b></div>
+  <div class="metric">EMA 200<b id="spcx-e200">---</b></div>
+  <div class="metric">RSI 14<b id="spcx-rsi">---</b></div>
+ </div>
+ <p>Trend: <b id="spcx-trend">---</b></p>
+</div>
+
+<div class="card">
+ <h2>ALERTY TRADINGOWE</h2>
+ <div id="alerts">Brak danych</div>
+</div>
+
+<div class="card">
+ <button onclick="loadData()">ODŚWIEŻ TERAZ</button>
+ <div class="small" id="updated">Ostatnia aktualizacja: ---</div>
+</div>
+
+<script>
+const API="https://market-watch-api.barybarson1.workers.dev";
+let token=localStorage.getItem("mw_read_token")||"";
+
+document.getElementById("token").value=token;
+
+function saveToken(){
+ token=document.getElementById("token").value.trim();
+ if(!token){alert("Wpisz READ_TOKEN");return}
+ localStorage.setItem("mw_read_token",token);
+ loadData();
+}
+
+async function api(path){
+ const r=await fetch(API+path,{
+  headers:{"Authorization":"Bearer "+token}
+ });
+ if(!r.ok) throw new Error("HTTP "+r.status);
+ return r.json();
+}
+
+function val(v){
+ if(v===null||v===undefined||v==="")return "---";
+ if(typeof v==="number")return v.toLocaleString("pl-PL",{maximumFractionDigits:2});
+ return v;
+}
+
+function show(prefix,d,priceField){
+ if(!d)return;
+ document.getElementById(prefix+"-price").textContent=val(d[priceField])+(priceField==="cena_usd"?" USD":" pkt");
+ document.getElementById(prefix+"-e20").textContent=val(d.ema20);
+ document.getElementById(prefix+"-e50").textContent=val(d.ema50);
+ document.getElementById(prefix+"-e200").textContent=val(d.ema200);
+ document.getElementById(prefix+"-rsi").textContent=val(d.rsi14);
+ document.getElementById(prefix+"-trend").textContent=val(d.trend);
+}
+
+async function loadData(){
+ if(!token){document.getElementById("status").textContent="Wpisz READ_TOKEN";return}
+ document.getElementById("status").textContent="Pobieranie danych...";
+ try{
+  const result=await api("/api/v1/market/latest");
+  const d=result.latest||result;
+  show("ndx",d.ndx,"cena_pkt");
+  show("spcx",d.spcx,"cena_usd");
+  document.getElementById("updated").textContent="Ostatnia aktualizacja: "+val(d.czas);
+  document.getElementById("status").textContent="Połączono z Cloudflare API";
+  const a=await api("/api/v1/market/alerts");
+  const list=Array.isArray(a)?a:(a.alerts||[]);
+  document.getElementById("alerts").innerHTML=list.length?
+   list.map(x=>`<div class="alert"><b>${safe(x.instrument)}</b> · ${safe(x.typ)}<br><span class="small">${safe(x.czas)}</span></div>`).join("")
+   :"Brak nowych alertów";
+ }catch(e){
+  document.getElementById("status").textContent="Błąd połączenia: "+e.message;
+ }
+}
+
+function safe(x){
+ return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+if(token)loadData();
+setInterval(()=>{if(token)loadData()},300000);
+</script>
+</body>
+</html>

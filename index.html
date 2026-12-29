@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b16">
+<title>MARKET WATCH</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#12325e 0,#050b16 55%);color:#eef4ff;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:18px 16px 6px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;gap:12px;align-items:center}.mark{font-size:34px;color:#2f8cff;font-weight:900;line-height:1}
+h1{margin:0;font-size:28px;letter-spacing:.03em;font-style:italic}.sub{color:#9db2cc;font-size:13px}
+.online{color:#35e065;font-weight:700}.online:before{content:"● ";font-size:12px}
+nav{max-width:1180px;margin:12px auto 0;padding:0 16px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+nav button{background:#101d31;color:#dbe7f7;border:1px solid #1e3353;border-radius:14px;padding:14px 8px;font-size:17px;font-weight:750;cursor:pointer}
+nav button.active{background:linear-gradient(180deg,#1d8bff,#0b63d8);color:#fff;border-color:#2f8cff}
+main{max-width:1180px;margin:auto;padding:14px 16px 96px;display:grid;gap:14px}
+.card{background:linear-gradient(180deg,#0d1930,#081426);border:1px solid #1d3355;border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.name{font-weight:800;font-size:20px}.price{font-size:42px;font-weight:900;margin:6px 0}.unit{font-size:16px;color:#9db2cc}
+.change{font-size:19px;font-weight:800}.up{color:#35e065}.down{color:#ff6b6b}.muted{color:#9db2cc}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:14px}
+.k{color:#9db2cc;font-size:12px}.v{font-size:18px;font-weight:750;margin-top:2px}
+canvas{width:100%;height:190px;display:block;margin-top:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+button.cta{background:linear-gradient(180deg,#1d8bff,#0b63d8);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:750;cursor:pointer}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #2b456b;background:#050b16;color:#eef4ff;font-size:16px}
+label{font-size:13px;color:#9db2cc;display:block;margin:10px 0 6px}
+.alert{border-top:1px solid #1d3355;padding:11px 0}.alert:first-child{border-top:0}
+.badge{display:inline-block;background:#3a2b12;color:#ffd27d;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.big{font-size:34px;font-weight:900;margin:8px 0}.err{color:#ff9b9b;white-space:pre-wrap}
+.tab{display:none}.tab.active{display:grid;gap:14px}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(5,11,22,.94);border-top:1px solid #1d3355;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+footer button{background:none;border:0;color:#9db2cc;font-size:13px;font-weight:700;cursor:pointer}footer button.active{color:#2f8cff}
+footer .ic{display:block;font-size:21px;margin-bottom:2px}
+@media(min-width:820px){.cols{grid-template-columns:2fr 1fr}.cols2{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><div class="mark">↗</div><div><h1>MARKET WATCH</h1><div class="sub">Giełda • Auto Leasing • Alerty</div></div></div>
+<div class="online" id="online">Online</div>
+</header>
+<nav>
+<button data-tab="gielda" class="active">📊 Giełda</button>
+<button data-tab="auto">🚗 Auto Leasing</button>
+<button data-tab="alerty">🔔 Alerty</button>
+</nav>
+<main>
+<section class="tab active" id="tab-gielda">
+<div style="display:grid;gap:14px" class="cols">
+<section class="card">
+<div class="name">Nasdaq 100</div>
+<div class="price" id="ndxPrice">—</div>
+<div class="change" id="ndxChange"></div>
+<canvas id="ndxChart" width="900" height="260"></canvas>
+<div class="small muted" id="ndxEma"></div>
+<div class="grid" id="ndxGrid"></div>
+</section>
+<section class="card">
+<div class="name">Analiza rynku</div>
+<div class="big up" id="trendBox">—</div>
+<div id="analysis" class="small"></div>
+</section>
+</div>
+<div style="display:grid;gap:14px" class="cols2">
+<section class="card">
+<div class="name">🚀 SpaceX (SPCX)</div>
+<div class="price" id="spcxPrice">—</div>
+<div class="change" id="spcxChange"></div>
+<canvas id="spcxChart" width="700" height="220"></canvas>
+<div class="grid" id="spcxGrid"></div>
+</section>
+<section class="card">
+<div class="name">🚗 AUTO LEASING – BMW iX/i7</div>
+<div id="leasingMini" style="margin-top:10px"></div>
+<button class="cta" onclick="showTab('auto')" style="margin-top:14px">Zobacz leasing</button>
+</section>
+</div>
+<section class="card"><div class="name">🚀 Starty SpaceX</div><div id="launches" class="small" style="margin-top:8px"></div><div class="small muted">Godziny Europe/Berlin. Terminy mogą się przesunąć.</div></section>
+<section class="card"><div class="row"><span class="name">🔔 Nowe alerty</span><button class="cta" id="refresh">Sprawdź teraz</button></div>
+<div id="alertsMini" class="small muted" style="margin-top:8px">Brak danych. Zapisz READ_TOKEN w Ustawieniach.</div>
+<div class="small muted" id="status" style="margin-top:8px"></div></section>
+</section>
+
+<section class="tab" id="tab-auto">
+<section class="card"><span class="badge" id="leaseStatus">—</span>
+<div class="big" id="leaseClosest">—</div><div id="leaseDetail" class="small muted"></div>
+<div class="grid" id="leaseCriteria"></div></section>
+<section class="card"><div class="name">Historia codziennych sprawdzeń</div><div id="leaseHistory" class="small" style="margin-top:8px"></div>
+<div class="small muted" style="margin-top:10px">Kontrola codziennie rano około 9:20. Powiadomienie tylko o nowej ofercie spełniającej wszystkie kryteria.</div></section>
+</section>
+
+<section class="tab" id="tab-alerty">
+<section class="card"><div class="row"><span class="name">Alerty z ostatnich 7 dni</span><button class="cta" onclick="refresh()">Sprawdź teraz</button></div>
+<div id="alerts" class="small muted" style="margin-top:8px">Brak danych.</div></section>
+</section>
+
+<section class="tab" id="tab-ustawienia">
+<section class="card"><span class="name">Ustawienia</span>
+<label for="base">Adres serwera</label><input id="base" autocomplete="off" spellcheck="false">
+<label for="token">READ_TOKEN</label><input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Wpisz token odczytu">
+<div class="row" style="margin-top:14px"><button class="cta" id="save">Zapisz ustawienia</button><span class="small muted">Token zostaje tylko na tym urządzeniu.</span></div>
+<div id="error" class="err small" style="margin-top:10px"></div></section>
+</section>
+</main>
+<footer>
+<button data-tab="gielda" class="active"><span class="ic">⌂</span>Start</button>
+<button data-tab="gielda"><span class="ic">📊</span>Giełda</button>
+<button data-tab="auto"><span class="ic">🚗</span>Auto</button>
+<button data-tab="ustawienia"><span class="ic">⚙</span>Ustawienia</button>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT_BASE='https://market-watch-api.barybarson1.workers.dev';
+$('base').value=localStorage.getItem('mw_base')||DEFAULT_BASE;
+$('token').value=localStorage.getItem('mw_read_token')||'';
+const fmt=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+name));
+  document.querySelectorAll('nav button,footer button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button,footer button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function cell(k,v,cls=''){return `<div><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`}
+function drawChart(id,points,labels){
+  const c=$(id),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  const vals=points.filter(v=>v!=null);if(vals.length<2)return;
+  const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.18||1;
+  const px=i=>40+i*(c.width-80)/(points.length-1),py=v=>c.height-35-((v-min+pad)/(max-min+2*pad))*(c.height-70);
+  x.strokeStyle='#1d3355';x.lineWidth=1;
+  for(let i=0;i<4;i++){const y=25+i*(c.height-60)/3;x.beginPath();x.moveTo(35,y);x.lineTo(c.width-25,y);x.stroke()}
+  x.strokeStyle='#35e065';x.lineWidth=4;x.lineJoin='round';x.beginPath();
+  points.forEach((v,i)=>{if(v==null)return;i===0||points[i-1]==null?x.moveTo(px(i),py(v)):x.lineTo(px(i),py(v))});x.stroke();
+  x.fillStyle='#eef4ff';x.font='700 20px system-ui';x.textAlign='center';
+  points.forEach((v,i)=>{if(v==null)return;x.beginPath();x.arc(px(i),py(v),6,0,7);x.fillStyle='#2f8cff';x.fill();
+    x.fillStyle='#9db2cc';x.fillText(labels[i],px(i),c.height-8);
+    x.fillStyle='#eef4ff';x.fillText(fmt(v,0),px(i),py(v)-14)});
+}
+function drawCandles(id,pts){
+  const c=$(id),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(!pts||pts.length<2)return false;
+  const vals=pts.flatMap(p=>[p.high,p.low]);const min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*.08||1;
+  const py=v=>c.height-30-((v-min+pad)/(max-min+2*pad))*(c.height-55);
+  x.strokeStyle='#1d3355';x.lineWidth=1;
+  for(let i=0;i<4;i++){const y=15+i*(c.height-45)/3;x.beginPath();x.moveTo(10,y);x.lineTo(c.width-70,y);x.stroke();
+    x.fillStyle='#9db2cc';x.font='16px system-ui';x.textAlign='left';x.fillText(fmt(max-(max-min)*i/3,0),c.width-62,y+5)}
+  const w=(c.width-90)/pts.length;
+  pts.forEach((p,i)=>{const cx=15+i*w+w/2,up=p.close>=p.open;x.strokeStyle=up?'#35e065':'#ff6b6b';x.fillStyle=x.strokeStyle;x.lineWidth=2;
+    x.beginPath();x.moveTo(cx,py(p.high));x.lineTo(cx,py(p.low));x.stroke();
+    const y1=py(Math.max(p.open,p.close)),y2=py(Math.min(p.open,p.close));
+    x.fillRect(cx-Math.max(2,w*.32),y1,Math.max(4,w*.64),Math.max(2,y2-y1))});
+  x.fillStyle='#9db2cc';x.font='16px system-ui';x.textAlign='left';x.fillText(pts[0].date,12,c.height-6);
+  x.textAlign='right';x.fillText(pts[pts.length-1].date,c.width-75,c.height-6);
+  return true;
+}
+function renderInstrument(prefix,data,priceKey,unit,chartId,chartPts){
+  $(prefix+'Price').innerHTML=data?fmt(data[priceKey])+' <span class="unit">'+unit+'</span>':'—';
+  const ch=data?data.zmiana_procent:null;
+  $(prefix+'Change').innerHTML=ch==null?'':'<span class="'+(ch>0?'up':ch<0?'down':'')+'">'+(ch>0?'▲ +':ch<0?'▼ ':'')+fmt(ch)+'% w sesji</span>';
+  if(!data){$(prefix+'Grid').innerHTML='';return}
+  $(prefix+'Grid').innerHTML=
+    cell('EMA20',fmt(data.ema20))+cell('EMA50',fmt(data.ema50))+
+    cell('EMA200',data.ema200==null?'brak 200 sesji':fmt(data.ema200))+
+    cell('RSI(14)',fmt(data.rsi14,1))+
+    cell('Trend',(data.trend||'—')+(data.trend_punkty!=null?` (${data.trend_punkty>0?'+':''}${data.trend_punkty}/${data.trend_maks_punktow})`:''))+
+    cell('Progi',(data.progi||[]).map(v=>fmt(v,0)).join(' · '));
+  if(!drawCandles(chartId,chartPts))drawChart(chartId,[data.ema200,data.ema50,data.ema20,data[priceKey]],['EMA200','EMA50','EMA20','Cena']);
+}
+async function api(path){
+  const base=($('base').value||DEFAULT_BASE).replace(/\/+$/,'');
+  const r=await fetch(base+path,{headers:{'Authorization':'Bearer '+$('token').value.trim(),'Accept':'application/json'}});
+  if(!r.ok)throw new Error('Serwer odpowiedział '+r.status+(r.status===401?' — sprawdź READ_TOKEN.':''));
+  return r.json();
+}
+async function loadLeasing(){
+  try{
+    const d=await (await fetch('https://bmw-leasing.pages.dev/data.json?v='+Date.now())).json();
+    const n=d.najblizsza,c=d.kryteria;
+    $('leaseStatus').textContent=d.status;
+    $('leaseClosest').textContent='Najbliższa: '+fmt(n.rata_eur)+' €/mies.';
+    $('leaseDetail').innerHTML=n.model+' · '+n.miesiace+' mies. · '+fmt(n.km_rocznie,0)+' km/rok · wpłata '+fmt(n.wplata_eur,0)+' € · <a style="color:#7db4ff" href="'+n.url+'" target="_blank" rel="noopener">'+n.portal+'</a><br>'+n.uwaga+' Do limitu 400 € brakuje '+fmt(n.rata_eur-400)+' €.';
+    $('leaseCriteria').innerHTML=[['Modele',c.modele],['Rata maks.',fmt(c.rata_max_eur,0)+' € brutto'],['Wpłata własna',fmt(c.wplata_eur,0)+' €'],['Kilometry','min. '+fmt(c.km_rocznie_min,0)+' km/rok'],['Okres','min. '+c.miesiace_min+' mies.'],['Klient / rynek',c.klient+' / '+c.rynek]].map(([k,v])=>cell(k,v)).join('');
+    $('leaseHistory').innerHTML=d.historia.map(h=>'<div class="alert"><b>'+h.data+'</b> · '+h.wynik+' · najbliższa '+fmt(h.najblizsza_eur)+' €</div>').join('');
+    $('leasingMini').innerHTML='<div class="small muted">'+d.status+'</div><div class="big">'+fmt(n.rata_eur)+' €<span class="unit">/mies.</span></div><div class="small">✓ '+n.model+'<br>✓ Wpłata: '+fmt(n.wplata_eur,0)+' € · '+n.miesiace+' mies. · '+fmt(n.km_rocznie,0)+' km/rok<br>✓ Limit Wojciecha: 400 € brutto</div>';
+  }catch(e){$('leaseStatus').textContent='Nie udało się wczytać danych leasingu.'}
+}
+async function refresh(){
+  $('error').textContent='';$('status').textContent='Pobieram dane…';
+  try{
+    const latest=await api('/api/v1/market/latest');
+    const d=latest.latest||latest.data||latest;
+    renderInstrument('ndx',d.ndx,'cena_pkt','pkt','ndxChart',d.wykres&&d.wykres.ndx);
+    renderInstrument('spcx',d.spcx,'cena_usd','USD','spcxChart',d.wykres&&d.wykres.spcx);
+    if(d.ndx)$('ndxEma').textContent='EMA20: '+fmt(d.ndx.ema20)+' · EMA50: '+fmt(d.ndx.ema50)+' · EMA200: '+fmt(d.ndx.ema200);
+    const up=d.ndx&&d.ndx.cena_pkt>d.ndx.ema50;
+    $('trendBox').innerHTML=up?'↗ TREND: WZROSTOWY':'↘ TREND: OSTROŻNIE';
+    $('trendBox').className='big '+(up?'up':'down');
+    $('analysis').innerHTML=d.ndx?('• Wsparcie EMA200: '+fmt(d.ndx.ema200)+' pkt<br>• EMA50: '+fmt(d.ndx.ema50)+' pkt<br>• RSI: '+fmt(d.ndx.rsi14,1)+(d.ndx.rsi14>=70?' — wykupienie':d.ndx.rsi14<=30?' — wyprzedanie':' — neutralny')+'<br>• SpaceX RSI: '+(d.spcx?fmt(d.spcx.rsi14,1):'—')+'<br><span class="muted">Ocena układu EMA/RSI, nie rekomendacja.</span>'):'—';
+    $('status').textContent='Dane z '+(d.czas?new Date(d.czas).toLocaleString('pl-PL'):'—')+' · odświeżanie co minutę, gdy aplikacja aktywna';
+    const since=new Date(Date.now()-7*864e5).toISOString();
+    const a=await api('/api/v1/market/alerts?since='+encodeURIComponent(since));
+    const list=(a.alerts||a.alerty||a.data||[]).slice().reverse();
+    const html=list.length?list.map(x=>`<div class="alert"><b>${x.tytul||((x.instrument||'')+' '+(x.typ||''))}</b><div class="muted">${x.czas||x.czas_zdarzenia?new Date(x.czas||x.czas_zdarzenia).toLocaleString('pl-PL'):''}${x.cena!=null?' · cena '+fmt(x.cena):''}${x.rsi14!=null?' · RSI '+fmt(x.rsi14,1):''}</div></div>`).join(''):'Brak alertów z ostatnich 7 dni.';
+    $('alerts').innerHTML=html;$('alertsMini').innerHTML=list.length?html:'Brak alertów z ostatnich 7 dni.';
+  }catch(e){$('error').textContent=String(e.message||e);$('status').textContent='Nie udało się pobrać danych.'}
+}
+$('save').onclick=()=>{localStorage.setItem('mw_base',$('base').value.trim()||DEFAULT_BASE);localStorage.setItem('mw_read_token',$('token').value.trim());refresh();showTab('gielda')};
+$('refresh').onclick=refresh;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const LAUNCHES=[
+ {name:'Falcon 9 · USSF-494',when:'2026-12-30T01:28:00Z',place:'Vandenberg, Kalifornia',status:'Go'},
+ {name:'Falcon 9 · Starlink 15-19',when:'2027-01-02T17:38:00Z',place:'Vandenberg, Kalifornia',status:'Go'},
+ {name:'Starship Flight 17 · Starlink 30-1',when:null,place:'Kennedy Space Center, Floryda',status:'styczeń 2027, termin TBD'}
+];
+function renderLaunches(){
+  $('launches').innerHTML=LAUNCHES.map(l=>{
+    let t='termin do potwierdzenia';
+    if(l.when){const d=new Date(l.when),ms=d-Date.now();
+      t=d.toLocaleString('pl-PL',{timeZone:'Europe/Berlin'})+(ms>0?' · za '+Math.floor(ms/864e5)+' d '+Math.floor(ms/36e5)%24+' godz.':' · termin minął, sprawdź wynik');}
+    return '<div class="alert"><b>'+l.name+'</b> <span class="up">'+l.status+'</span><div class="muted">'+t+' · '+l.place+'</div></div>'}).join('');
+}
+renderLaunches();setInterval(renderLaunches,60000);
+loadLeasing();
+if($('token').value)refresh();
+setInterval(()=>{if(document.visibilityState==='visible'){const LAUNCHES=[
+ {name:'Falcon 9 · USSF-494',when:'2026-12-30T01:28:00Z',place:'Vandenberg, Kalifornia',status:'Go'},
+ {name:'Falcon 9 · Starlink 15-19',when:'2027-01-02T17:38:00Z',place:'Vandenberg, Kalifornia',status:'Go'},
+ {name:'Starship Flight 17 · Starlink 30-1',when:null,place:'Kennedy Space Center, Floryda',status:'styczeń 2027, termin TBD'}
+];
+function renderLaunches(){
+  $('launches').innerHTML=LAUNCHES.map(l=>{
+    let t='termin do potwierdzenia';
+    if(l.when){const d=new Date(l.when),ms=d-Date.now();
+      t=d.toLocaleString('pl-PL',{timeZone:'Europe/Berlin'})+(ms>0?' · za '+Math.floor(ms/864e5)+' d '+Math.floor(ms/36e5)%24+' godz.':' · termin minął, sprawdź wynik');}
+    return '<div class="alert"><b>'+l.name+'</b> <span class="up">'+l.status+'</span><div class="muted">'+t+' · '+l.place+'</div></div>'}).join('');
+}
+renderLaunches();setInterval(renderLaunches,60000);
+loadLeasing();if($('token').value)refresh()}},60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('token').value)refresh()});
+</script>
+</body>
+</html>
